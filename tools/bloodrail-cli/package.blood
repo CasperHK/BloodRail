@@ -1,0 +1,6 @@
+Package {
+    name: "bloodrail_cli"
+    version: "0.1.0"
+    entry: "bloodrail_cli.main"
+    caps: [.Env, .Stdio]
+}

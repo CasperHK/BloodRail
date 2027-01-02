@@ -1,0 +1,40 @@
+namespace bloodrail_cli
+
+test "help describes the planned commands" {
+    provide { std.sys.Stdio.Capture } {
+        assert run(["--help"]) == 0u8
+        let out = std.sys.Stdio.Capture.stdout_text()?
+        assert out.contains("make")
+        assert out.contains("check-json")
+        assert std.sys.Stdio.Capture.stderr_text()?.is_empty()
+    }
+}
+
+test "planned commands fail explicitly without producing output" {
+    provide { std.sys.Stdio.Capture } {
+        assert run(["make", "resource", "post"]) == 1u8
+        assert std.sys.Stdio.Capture.stderr_text()?.contains("make resource is not implemented")
+        assert std.sys.Stdio.Capture.stdout_text()?.is_empty()
+    }
+    provide { std.sys.Stdio.Capture } {
+        assert run(["make", "migration", "create_posts"]) == 1u8
+        assert std.sys.Stdio.Capture.stderr_text()?.contains("make migration is not implemented")
+        assert std.sys.Stdio.Capture.stdout_text()?.is_empty()
+    }
+    provide { std.sys.Stdio.Capture } {
+        assert run(["check:json"]) == 1u8
+        assert std.sys.Stdio.Capture.stderr_text()?.contains("check:json is not implemented")
+        assert std.sys.Stdio.Capture.stdout_text()?.is_empty()
+    }
+}
+
+test "invalid invocations return usage errors" {
+    provide { std.sys.Stdio.Capture } {
+        assert run(["make", "resource"]) == 2u8
+        assert std.sys.Stdio.Capture.stderr_text()?.contains("required")
+    }
+    provide { std.sys.Stdio.Capture } {
+        assert run(["unknown"]) == 2u8
+        assert !std.sys.Stdio.Capture.stderr_text()?.is_empty()
+    }
+}

@@ -1,0 +1,49 @@
+namespace bloodrail_cli
+
+@derive(cli.Command)
+pub enum Make {
+    @cli.Command(help: "Plan a resource scaffold (not implemented)")
+    Resource {
+        @cli.Command(positional: true, help: "Resource name")
+        name: str,
+    },
+    @cli.Command(help: "Plan a migration scaffold (not implemented)")
+    Migration {
+        @cli.Command(positional: true, help: "Migration name")
+        name: str,
+    },
+}
+
+@derive(cli.Command)
+@cli.Command(name: "bloodrail", about: "BloodRail developer tools", version: "0.1.0")
+pub enum Command {
+    @cli.Command(help: "Generate project files (not implemented)")
+    Make(Make),
+    @cli.Command(alias: "check:json", help: "Report Blood diagnostics as JSON (not implemented)")
+    CheckJson,
+}
+
+pub fn run(args: Vec<str>) -> u8 needs { std.sys.Stdio } {
+    let command = try {
+        cli.parse<Command>(args)?
+    } catch {
+        usage => return cli.report(usage),
+    }
+
+    match command {
+        .Make(.Resource { .. }) => {
+            std.sys.Stdio.eprintln("error: make resource is not implemented")
+        },
+        .Make(.Migration { .. }) => {
+            std.sys.Stdio.eprintln("error: make migration is not implemented")
+        },
+        .CheckJson => {
+            std.sys.Stdio.eprintln("error: check:json is not implemented")
+        },
+    }
+    1
+}
+
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Stdio } {
+    run(std.os.args())
+}

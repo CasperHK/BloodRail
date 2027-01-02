@@ -18,7 +18,7 @@ AI coding agents move fastest when architecture is **explicit, co-located, and c
 
 ## Project Layout
 
-The health and example notes modules are registered explicitly in `src/main.blood`. The scaffolder CLI remains unimplemented.
+The health and example notes modules are registered explicitly in `src/main.blood`. The CLI has a command-line skeleton; scaffolding and diagnostics remain unimplemented.
 
 ```text
 .
@@ -33,7 +33,7 @@ The health and example notes modules are registered explicitly in `src/main.bloo
 │       ├── health/            # Liveness endpoint
 │       └── notes/             # Example model, service, routes, and tests
 └── tools/
-    └── bloodrail-cli/         # Reserved for scaffolder & JSON diagnostic wrapper
+    └── bloodrail-cli/         # Standalone CLI package
 ```
 
 ## Quick Start
@@ -74,6 +74,19 @@ blood run bloodrail.postgres.main
 The URL must include `sslmode=verify-full` and a DNS hostname matching the server certificate. The PostgreSQL entrypoint uses AWS-LC-backed crypto and TLS providers and system trust roots; their native dependencies require FFI. This integration is experimental and needs manual security review. Both backends use the same `sql.Db` repository and migration registry. The PostgreSQL connection path requires a compatible external server and is not covered by the default in-memory SQLite tests.
 
 Migrations are forward-only, checksum-verified, and applied transactionally one version at a time. Run only one migrator at a time. Startup fails if migration or database initialization fails.
+
+## CLI skeleton
+
+The CLI is a separate Blood package using the built-in `cli.Command` parser:
+
+```bash
+cd tools/bloodrail-cli
+blood check
+blood test
+blood run -- --help
+```
+
+Help and `--version` work. `make resource <name>`, `make migration <name>`, and `check:json` (also spelled `check-json`) are reserved commands: they report that they are not implemented and exit with code 1 without modifying files. Invalid arguments exit with code 2. JSON diagnostics and automatic router registration are planned, not yet available.
 
 ## Planned MVP (v0.1)
 
