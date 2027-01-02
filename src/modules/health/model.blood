@@ -1,0 +1,6 @@
+namespace bloodrail.health
+
+@derive(std.Json, Eq, Show)
+pub struct Status {
+    pub status: str,
+}

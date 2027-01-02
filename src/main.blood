@@ -1,13 +1,20 @@
 namespace bloodrail
 
-pub fn startup_message() -> str {
-    "BloodRail scaffold: no routes registered yet.\n"
+@derive(http.Api)
+pub service App {
+    @http.mount(path: "/health")
+    fn health(mut req: http.At<health.Health.Http.Routes>) -> http.Response
 }
 
-pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
-    std.sys.Stdio.write_out(startup_message())?
+pub layer App.Live: App needs { health.Health } {
+    fn health(mut req: http.At<health.Health.Http.Routes>) -> http.Response {
+        health.Health.Http.handle(mut req)
+    }
 }
 
-test "startup identifies the scaffold" {
-    assert startup_message() == "BloodRail scaffold: no routes registered yet.\n"
+pub fn main() fails { std.sys.IoError, http.RouteConflict } {
+    provide { std.sys.Host, health.Health.Live, App.Live, App.Http.App } {
+        std.sys.Stdio.eprintln("BloodRail listening on http://127.0.0.1:8080")
+        http.serve(8080)?
+    }
 }

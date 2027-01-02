@@ -2,6 +2,8 @@
 
 An opinionated, AI-native, Laravel-inspired web framework for [Blood](https://github.com/anomalyco/blood) (`anomalyco/blood`). Built for fast single-binary monoliths, explicit contracts, and tight agent feedback loops—without PHP-style reflection magic or dynamic service containers.
 
+![](./readme-banner.webp)
+
 > **Status: Early Pre-Alpha / Experimental.** This repository currently contains a runnable project skeleton, not an implemented web framework. Blood is pre-1.0 with breaking changes, known ownership-checker gaps, and unaudited crypto/TLS. Do not use for production auth, payments, or high-security workloads yet.
 
 ## Why BloodRail?

@@ -1,0 +1,5 @@
+namespace bloodrail.health
+
+pub fn status() -> Status {
+    Status { status: "ok" }
+}
