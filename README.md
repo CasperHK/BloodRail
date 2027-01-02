@@ -48,7 +48,7 @@ blood test
 blood run
 ```
 
-The server listens on `127.0.0.1:8080`. `GET /health` returns `{"status":"ok"}` as JSON. This is a liveness response only; it does not check external dependencies. Unknown paths return 404 and unsupported methods return 405.
+The server listens on `127.0.0.1:8080`. `GET /` returns a welcome page. `GET /health` returns `{"status":"ok"}` as JSON. This is a liveness response only; it does not check external dependencies. Unknown paths return 404 and unsupported methods return 405.
 
 Native tests and `blood run` require a supported Clang toolchain; on Windows, they also require the MSVC build tools and Windows SDK. The HTTP tests run without binding a port but require native execution.
 

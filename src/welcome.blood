@@ -1,0 +1,112 @@
+namespace bloodrail
+
+pub fn welcome_page() -> str {
+    """
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#110d12">
+  <title>BloodRail | Build with clarity</title>
+  <style>
+    :root { color-scheme: dark; font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif; background: #110d12; color: #f7f2ef; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: radial-gradient(ellipse at 85% 12%, #441622 0, transparent 38%), #110d12; }
+    a { color: inherit; }
+    .shell { max-width: 1200px; margin: auto; padding: 0 42px; }
+    header { min-height: 88px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid #ffffff16; }
+    .brand { display: flex; align-items: center; gap: 11px; font-size: 19px; font-weight: 750; letter-spacing: -.04em; text-decoration: none; }
+    .mark { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 9px; color: #fff3f0; background: #b92b43; font-size: 17px; }
+    .nav { display: flex; align-items: center; gap: 28px; color: #b9aeb1; font-size: 13px; font-weight: 600; }
+    .nav a { text-decoration: none; }
+    .nav a:hover, .footer a:hover { color: #ff8291; }
+    .pill { border: 1px solid #ee6b7b55; border-radius: 999px; padding: 7px 11px; color: #f89aa4; font-size: 11px; font-weight: 700; letter-spacing: .04em; white-space: nowrap; }
+    main { padding: 108px 0 84px; }
+    .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(270px, .7fr); gap: 64px; align-items: center; }
+    .eyebrow { color: #ef8190; font-size: 11px; font-weight: 750; letter-spacing: .18em; text-transform: uppercase; }
+    .eyebrow::before { content: ""; display: inline-block; width: 20px; height: 1px; margin: 0 10px 4px 0; background: #ef8190; }
+    h1 { margin: 24px 0; max-width: 700px; font-size: clamp(48px, 6.5vw, 80px); line-height: 1.03; letter-spacing: -.065em; font-weight: 750; }
+    h1 span { color: #ee7584; }
+    .lead { max-width: 540px; color: #b9aaae; font-size: 17px; line-height: 1.75; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 48px; padding: 0 19px; border: 1px solid #ffffff24; border-radius: 9px; font-size: 13px; font-weight: 700; text-decoration: none; }
+    .button.primary { border-color: #d83f57; background: #d83f57; color: white; }
+    .button:hover { border-color: #f48e9b; }
+    a:focus-visible { outline: 2px solid #ff9aa7; outline-offset: 4px; }
+    .panel { position: relative; overflow: hidden; border: 1px solid #ffffff1a; border-radius: 16px; background: linear-gradient(145deg, #21181e, #161218); box-shadow: 0 30px 90px #0005; }
+    .panel::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 100% 0, #9d2e4140, transparent 55%); }
+    .panel-top { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px; border-bottom: 1px solid #ffffff12; color: #a5969b; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .dots { display: flex; gap: 5px; }
+    .dots i { width: 7px; height: 7px; border-radius: 50%; background: #70404a; }
+    .dots i:first-child { background: #ed6a7b; }
+    .panel-body { position: relative; padding: 30px 24px 34px; }
+    .terminal-label { color: #998b90; font-size: 12px; }
+    .command { margin: 14px 0 28px; color: #f4e4e6; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 15px; }
+    .command span { color: #ee7584; }
+    .status { display: flex; gap: 12px; align-items: flex-start; padding-top: 20px; border-top: 1px solid #ffffff12; }
+    .status-dot { flex: 0 0 8px; height: 8px; margin-top: 5px; border-radius: 50%; background: #e67c8b; box-shadow: 0 0 15px #e67c8b88; }
+    .status strong { display: block; font-size: 13px; }
+    .status p { margin: 7px 0 0; color: #a99ba0; font-size: 12px; line-height: 1.6; }
+    .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; margin-top: 100px; padding-top: 32px; border-top: 1px solid #ffffff1c; }
+    .number { color: #e87989; font-family: ui-monospace, monospace; font-size: 11px; }
+    .features h2 { margin: 15px 0 8px; font-size: 15px; }
+    .features p { margin: 0; color: #a99ba0; font-size: 13px; line-height: 1.7; }
+    .footer { display: flex; justify-content: space-between; gap: 20px; padding: 25px 0; border-top: 1px solid #ffffff16; color: #8f8186; font-size: 12px; }
+    .footer a { text-decoration: none; }
+    @media (max-width: 760px) {
+      .shell { padding: 0 24px; }
+      header { min-height: 76px; }
+      .nav { gap: 14px; }
+      .nav .github { display: none; }
+      main { padding: 70px 0 60px; }
+      .hero { grid-template-columns: 1fr; gap: 44px; }
+      .features { grid-template-columns: 1fr; gap: 25px; margin-top: 65px; }
+      .footer { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <a class="brand" href="/" aria-label="BloodRail home"><span class="mark" aria-hidden="true">B</span>BloodRail</a>
+      <nav class="nav" aria-label="Main navigation">
+        <a class="github" href="https://github.com/CasperHK/BloodRail">GitHub</a>
+        <span class="pill">EARLY PRE-ALPHA</span>
+      </nav>
+    </header>
+    <main>
+      <section class="hero" aria-labelledby="welcome-title">
+        <div>
+          <div class="eyebrow">A framework for Blood</div>
+          <h1 id="welcome-title">Welcome to <span>BloodRail.</span></h1>
+          <p class="lead">Build with clarity. An opinionated, AI-native web framework for explicit contracts and fast feedback.</p>
+          <div class="actions">
+            <a class="button primary" href="https://github.com/CasperHK/BloodRail">Explore the project <span aria-hidden="true">&rarr;</span></a>
+            <a class="button" href="/health">View health endpoint <span aria-hidden="true">&nearr;</span></a>
+          </div>
+        </div>
+        <aside class="panel" aria-label="Getting started">
+          <div class="panel-top"><span>Getting started</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
+          <div class="panel-body">
+            <div class="terminal-label">Start your application</div>
+            <div class="command"><span>$</span> blood run</div>
+            <div class="status">
+              <span class="status-dot" aria-hidden="true"></span>
+              <div><strong>You're on the right track.</strong><p>Your BloodRail welcome page is ready. The framework is still experimental.</p></div>
+            </div>
+          </div>
+        </aside>
+      </section>
+      <section class="features" aria-label="Design principles">
+        <div><span class="number">01 /</span><h2>Explicit by design</h2><p>Clear contracts and visible dependencies, without hidden magic.</p></div>
+        <div><span class="number">02 /</span><h2>Built for focus</h2><p>Co-located modules keep related application code together.</p></div>
+        <div><span class="number">03 /</span><h2>Fast feedback</h2><p>Test your application without opening a network port.</p></div>
+      </section>
+    </main>
+    <footer class="footer"><span>BloodRail &middot; Built for Blood</span><a href="https://github.com/anomalyco/blood">Discover Blood &rarr;</a></footer>
+  </div>
+</body>
+</html>
+"""
+}

@@ -2,13 +2,31 @@ namespace bloodrail
 
 @derive(http.Api)
 pub service App {
+    @http.get(path: "/", public: true)
+    fn welcome() -> http.Response
+
     @http.mount(path: "/health")
     fn health(mut req: http.At<health.Health.Http.Routes>) -> http.Response
 }
 
 pub layer App.Live: App needs { health.Health } {
+    fn welcome() -> http.Response {
+        http.Response.text(200, welcome_page()).with_content_type("text/html; charset=utf-8")
+    }
+
     fn health(mut req: http.At<health.Health.Http.Routes>) -> http.Response {
         health.Health.Http.handle(mut req)
+    }
+}
+
+test "root route welcomes visitors" {
+    provide { health.Health.Live, App.Live, App.Http.App } {
+        let response = http.call(.Get, "/")
+        assert response.status == 200u16
+        assert response.content_type == "text/html; charset=utf-8"
+        let body = std.text.from_utf8_slice(response.body.as_bytes())?
+        assert body.contains("Welcome to <span>BloodRail.</span>")
+        assert body.contains("href=\"/health\"")
     }
 }
 
