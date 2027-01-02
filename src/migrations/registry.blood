@@ -1,0 +1,15 @@
+namespace bloodrail.migrations
+
+pub fn all() -> Vec<sql.Migration> {
+    [
+        sql.Migration {
+            version: 1,
+            name: "create_notes",
+            up: "CREATE TABLE notes (id BIGINT NOT NULL PRIMARY KEY, body TEXT NOT NULL)",
+        },
+    ]
+}
+
+pub fn run() -> u64 needs { sql.Db } fails { sql.Error } {
+    sql.migrate(all())?
+}

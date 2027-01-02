@@ -1,0 +1,7 @@
+namespace bloodrail.notes
+
+@derive(sql.Row, std.Json, Eq, Show)
+pub struct Note {
+    pub id: i64,
+    pub body: str,
+}

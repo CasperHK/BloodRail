@@ -4,7 +4,7 @@ An opinionated, AI-native, Laravel-inspired web framework for [Blood](https://gi
 
 ![](./assets/readme-banner.webp)
 
-> **Status: Early Pre-Alpha / Experimental.** The HTTP foundation is available; most framework features remain planned. Blood is pre-1.0 with breaking changes, known ownership-checker gaps, and unaudited crypto/TLS. Do not use for production auth, payments, or high-security workloads yet.
+> **Status: Early Pre-Alpha / Experimental.** The HTTP and database foundations are available; most framework features remain planned. Blood is pre-1.0 with breaking changes, known ownership-checker gaps, and unaudited crypto/TLS implementations. Do not use for production auth, payments, or high-security workloads yet.
 
 ## Why BloodRail?
 
@@ -18,7 +18,7 @@ AI coding agents move fastest when architecture is **explicit, co-located, and c
 
 ## Project Layout
 
-The health module is registered explicitly in `src/main.blood`. Configuration, migrations, and the scaffolder CLI remain unimplemented.
+The health and example notes modules are registered explicitly in `src/main.blood`. The scaffolder CLI remains unimplemented.
 
 ```text
 .
@@ -26,14 +26,12 @@ The health module is registered explicitly in `src/main.blood`. Configuration, m
 ├── package.blood              # Blood package manifest
 ├── src/
 │   ├── main.blood             # Entrypoint and explicit route registration
-│   ├── config/                # Reserved for typed configuration
-│   ├── migrations/            # Reserved for ordered SQL / schema migrations
+│   ├── postgres.blood         # PostgreSQL entrypoint
+│   ├── config/                # PostgreSQL connection policy
+│   ├── migrations/            # Explicit, ordered migration registry
 │   └── modules/
-│       └── health/
-│           ├── model.blood    # Typed JSON response
-│           ├── service.blood  # Health status
-│           ├── routes.blood   # Derived HTTP route group
-│           └── test.blood     # Socket-free routing tests
+│       ├── health/            # Liveness endpoint
+│       └── notes/             # Example model, service, routes, and tests
 └── tools/
     └── bloodrail-cli/         # Reserved for scaffolder & JSON diagnostic wrapper
 ```
@@ -52,10 +50,35 @@ The server listens on `127.0.0.1:8080`. `GET /` returns a welcome page. `GET /he
 
 Native tests and `blood run` require a supported Clang toolchain; on Windows, they also require the MSVC build tools and Windows SDK. The HTTP tests run without binding a port but require native execution.
 
+## Database and example notes
+
+The default entrypoint creates `bloodrail.sqlite3` in the working directory and applies the explicitly registered migrations before starting the server. SQLite uses the upstream adapter's WAL and `synchronous=NORMAL` defaults; see [sql.sqlite](https://github.com/anomalyco/blood/tree/v0.0.30/pkg/sql/sqlite) for durability considerations.
+
+The experimental notes API is unauthenticated and is intended only as an example:
+
+```bash
+curl -X POST http://127.0.0.1:8080/notes \
+  -H 'Content-Type: application/json' \
+  -d '{"id":1,"body":"Hello BloodRail"}'
+curl http://127.0.0.1:8080/notes
+```
+
+Clients supply a positive integer ID and nonblank body. Duplicate IDs return 409; invalid notes return 400.
+
+For PostgreSQL, supply `DATABASE_URL` through your environment or secret manager, then run:
+
+```bash
+blood run bloodrail.postgres.main
+```
+
+The URL must include `sslmode=verify-full` and a DNS hostname matching the server certificate. The PostgreSQL entrypoint uses AWS-LC-backed crypto and TLS providers and system trust roots; their native dependencies require FFI. This integration is experimental and needs manual security review. Both backends use the same `sql.Db` repository and migration registry. The PostgreSQL connection path requires a compatible external server and is not covered by the default in-memory SQLite tests.
+
+Migrations are forward-only, checksum-verified, and applied transactionally one version at a time. Run only one migrator at a time. Startup fails if migration or database initialization fails.
+
 ## Planned MVP (v0.1)
 
 - [ ] **Scaffolder CLI:** `make resource`, `make migration`, `check:json` updating an explicit router registry.
-- [ ] **Data layer:** Typed query helpers and migration runner over [sql](https://github.com/anomalyco/blood/blob/dev/pkg/sql), [bsqlite](https://github.com/anomalyco/blood/blob/dev/pkg/bsqlite), and [pg](https://github.com/anomalyco/blood/blob/dev/pkg/pg).
+- [ ] **Data layer:** Extend the SQL foundation with additional query helpers, database configuration, and PostgreSQL integration tests.
 - [ ] **HTTP & contracts:** Standardized error envelopes, request validation, and `@derive(http.Api)` route groups.
 - [ ] **Test harness:** Prewired `provide` fixtures for in-memory SQLite, deterministic clocks, and loopback clients.
 - [ ] **Observability:** Structured logging, request IDs, and [otel](https://github.com/anomalyco/blood/blob/dev/pkg/otel) / [metrics](https://github.com/anomalyco/blood/blob/dev/pkg/metrics) hooks.

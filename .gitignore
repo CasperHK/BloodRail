@@ -7,3 +7,6 @@
 *.o
 *.obj
 /bloodrail
+/bloodrail.sqlite3
+/bloodrail.sqlite3-wal
+/bloodrail.sqlite3-shm

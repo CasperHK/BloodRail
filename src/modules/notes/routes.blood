@@ -1,0 +1,21 @@
+namespace bloodrail.notes
+
+@derive(http.Api)
+pub service Notes {
+    @http.get(path: "/", public: true)
+    fn list() -> Vec<Note> fails { Error }
+
+    @http.post(path: "/", public: true, status: 201)
+    @http.body(note)
+    fn create(note: Note) -> Note fails { Error }
+}
+
+pub layer Notes.Live: Notes needs { sql.Db } {
+    fn list() -> Vec<Note> fails { Error } {
+        bloodrail.notes.list()?
+    }
+
+    fn create(note: Note) -> Note fails { Error } {
+        bloodrail.notes.create(note)?
+    }
+}

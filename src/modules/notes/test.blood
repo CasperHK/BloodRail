@@ -1,0 +1,85 @@
+namespace bloodrail.notes
+
+test "migrations are repeatable and notes use parameterized SQL" {
+    provide { std.sys.Clock.Fixed, std.sys.Random.Fixed, sql.sqlite.Memory } {
+        assert bloodrail.migrations.run()? == 1u64
+        assert bloodrail.migrations.run()? == 0u64
+        let note = Note { id: 1, body: "A 'quoted' note" }
+        assert create(note)? == note
+        let notes = list()?
+        assert notes.len() == 1u64
+        assert notes[0] == note
+    }
+}
+
+test "invalid and duplicate notes fail without altering existing data" {
+    provide { std.sys.Clock.Fixed, std.sys.Random.Fixed, sql.sqlite.Memory } {
+        let _ = bloodrail.migrations.run()?
+        let invalid = Note { id: 1, body: "   " }
+        assert (try create(invalid)) is .Err(Error.InvalidNote)
+        let note = Note { id: 1, body: "first" }
+        let _ = create(note)?
+        assert (try create(note)) is .Err(Error.Database { cause: sql.Error.UniqueViolation })
+        assert list()?.len() == 1u64
+    }
+}
+
+test "file-backed SQLite retains notes after reopening" {
+    provide { std.sys.Clock.Fixed, std.sys.Random.Fixed, std.sys.MemFs } {
+        provide { sql.sqlite.Open("notes.sqlite3", .{}) } {
+            let _ = bloodrail.migrations.run()?
+            let _ = create(Note { id: 1, body: "saved" })?
+        }
+        provide { sql.sqlite.Open("notes.sqlite3", .{}) } {
+            assert bloodrail.migrations.run()? == 0u64
+            let notes = list()?
+            assert notes.len() == 1u64
+            assert notes[0].body == "saved"
+        }
+    }
+}
+
+test "changed applied migrations are rejected" {
+    provide { std.sys.Clock.Fixed, std.sys.Random.Fixed, sql.sqlite.Memory } {
+        let _ = bloodrail.migrations.run()?
+        let changed = [sql.Migration { version: 1, name: "create_notes", up: "CREATE TABLE changed (id BIGINT)" }]
+        assert (try sql.migrate(changed)) is .Err(sql.Error.MigrationMismatch { version: 1 })
+    }
+}
+
+test "notes bind values with the PostgreSQL dialect" {
+    provide { sql.Recorder(.Postgres) } {
+        let body = "Robert'); DROP TABLE notes; --"
+        sql.RecorderCtrl.push_rows(sql.Rows {
+            columns: ["id", "body"],
+            items: [sql.Record { vals: [sql.int(1), sql.text(body)] }],
+        })
+        assert create(Note { id: 1, body: body.clone() })?.body == body
+        let calls = sql.RecorderCtrl.calls()
+        assert calls.len() == 1u64
+        assert calls[0] == sql.RecordedCall.Returning {
+            sql: "INSERT INTO notes (id, body) VALUES (?, ?) RETURNING id, body",
+            params: [sql.int(1), sql.text(body)],
+        }
+    }
+}
+
+test "notes API persists valid requests and rejects invalid ones" {
+    provide { std.sys.Clock.Fixed, std.sys.Random.Fixed, sql.sqlite.Memory, bloodrail.health.Health.Live, Notes.Live, bloodrail.App.Live, bloodrail.App.Http.App } {
+        let _ = bloodrail.migrations.run()?
+        let headers = "Content-Type: application/json"
+        let body = "{\"id\":1,\"body\":\"hello\"}"
+        let created = http.call(.Post, "/notes", headers, body)
+        assert created.status == 201u16
+        let created_json = std.text.from_utf8_slice(created.body.as_bytes())?
+        assert std.json.decode<Note>(created_json)? == Note { id: 1, body: "hello" }
+        assert http.call(.Post, "/notes", headers, body).status == 409u16
+        assert http.call(.Post, "/notes", headers, "{\"id\":2,\"body\":\" \"}").status == 400u16
+        let listed = http.call(.Get, "/notes")
+        assert listed.status == 200u16
+        let listed_json = std.text.from_utf8_slice(listed.body.as_bytes())?
+        let notes = std.json.decode<Vec<Note>>(listed_json)?
+        assert notes.len() == 1u64
+        assert notes[0].body == "hello"
+    }
+}

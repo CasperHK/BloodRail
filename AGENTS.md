@@ -4,6 +4,7 @@ Operating instructions for AI coding agents working in [CasperHK/BloodRail](http
 
 ## Core Principles
 
+- **Craft with care:** Treat the framework as a cohesive work of craftsmanship. Favor elegant, understandable interfaces, thoughtful details, and a polished developer experience without sacrificing correctness or simplicity.
 - **Explicit over magic:** No string-keyed service containers, reflection-based facades, implicit directory auto-discovery, or hidden global state.
 - **Co-located modules:** Keep resource code together under `src/modules/<resource>/` (`model.blood`, `service.blood`, `routes.blood`, `test.blood`).
 - **Compiler-enforced boundaries:** Declare all I/O and capabilities via Blood's `needs { ... }` effect system. Keep handlers/controllers thin and push side effects into explicit service/repository layers.

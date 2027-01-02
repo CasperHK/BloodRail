@@ -7,9 +7,12 @@ pub service App {
 
     @http.mount(path: "/health")
     fn health(mut req: http.At<health.Health.Http.Routes>) -> http.Response
+
+    @http.mount(path: "/notes")
+    fn notes(mut req: http.At<notes.Notes.Http.Routes>) -> http.Response
 }
 
-pub layer App.Live: App needs { health.Health } {
+pub layer App.Live: App needs { health.Health, notes.Notes } {
     fn welcome() -> http.Response {
         http.Response.text(200, welcome_page()).with_content_type("text/html; charset=utf-8")
     }
@@ -17,10 +20,14 @@ pub layer App.Live: App needs { health.Health } {
     fn health(mut req: http.At<health.Health.Http.Routes>) -> http.Response {
         health.Health.Http.handle(mut req)
     }
+
+    fn notes(mut req: http.At<notes.Notes.Http.Routes>) -> http.Response {
+        notes.Notes.Http.handle(mut req)
+    }
 }
 
 test "root route welcomes visitors" {
-    provide { health.Health.Live, App.Live, App.Http.App } {
+    provide { std.sys.Clock.Fixed, std.sys.Random.Fixed, sql.sqlite.Memory, health.Health.Live, notes.Notes.Live, App.Live, App.Http.App } {
         let response = http.call(.Get, "/")
         assert response.status == 200u16
         assert response.content_type == "text/html; charset=utf-8"
@@ -30,9 +37,16 @@ test "root route welcomes visitors" {
     }
 }
 
-pub fn main() fails { std.sys.IoError, http.RouteConflict } {
-    provide { std.sys.Host, health.Health.Live, App.Live, App.Http.App } {
+pub fn serve() needs { sql.Db, std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Stdio } fails { sql.Error, std.sys.IoError, http.RouteConflict } {
+    let _ = migrations.run()?
+    provide { health.Health.Live, notes.Notes.Live, App.Live, App.Http.App } {
         std.sys.Stdio.eprintln("Starting BloodRail on http://127.0.0.1:8080")
         http.serve(8080)?
+    }
+}
+
+pub fn main() fails { sql.Error, std.sys.IoError, http.RouteConflict } {
+    provide { std.sys.Host, sql.sqlite.Open("bloodrail.sqlite3", .{}) } {
+        serve()?
     }
 }

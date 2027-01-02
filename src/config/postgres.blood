@@ -1,0 +1,25 @@
+namespace bloodrail
+
+pub fn validate_postgres_config(config: sql.pg.PoolConfig) fails { sql.Error } {
+    if !(config.pg.sslmode is .VerifyFull) {
+        fail sql.Error.Usage
+    }
+}
+
+pub fn serve_postgres(config: sql.pg.PoolConfig) needs {
+    std.sys.Net, std.sys.Dns, std.sys.Poll, std.sys.Clock, std.sys.Random,
+    std.sys.TlsRoots, std.sys.Stdio, crypto.Crypto, tls.Tls,
+} fails { sql.Error, std.sys.IoError, http.RouteConflict } {
+    validate_postgres_config(config)?
+    provide { sql.pg.Open(config) } {
+        serve()?
+    }
+}
+
+test "PostgreSQL requires verified TLS" {
+    let pg = pg.Config { host: "db.example", user: "app", database: "app" }
+    let config = sql.pg.PoolConfig.from_pg(pg)
+    assert (try validate_postgres_config(config)) is .Err(sql.Error.Usage)
+    pg.sslmode = .VerifyFull
+    validate_postgres_config(sql.pg.PoolConfig.from_pg(pg))?
+}

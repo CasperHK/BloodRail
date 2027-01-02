@@ -1,0 +1,19 @@
+namespace bloodrail.postgres
+
+pub fn main() fails { pg.Error, sql.Error, std.sys.IoError, http.RouteConflict } {
+    provide { std.sys.Host, crypto.awslc.Sys, crypto.awslc.Live, tls.awslc.Sys, tls.awslc.Live } {
+        let .Some(url) = std.sys.Env.var("DATABASE_URL") else {
+            std.sys.Stdio.eprintln("DATABASE_URL is required for PostgreSQL")
+            fail sql.Error.Usage
+        }
+        let config = pg.Config.from_url(url)?
+        let pool = sql.pg.PoolConfig.from_pg(config)
+        bloodrail.validate_postgres_config(pool) catch {
+            cause => {
+                std.sys.Stdio.eprintln("DATABASE_URL must specify sslmode=verify-full")
+                fail cause
+            },
+        }
+        bloodrail.serve_postgres(pool)?
+    }
+}

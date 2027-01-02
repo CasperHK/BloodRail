@@ -1,0 +1,35 @@
+namespace bloodrail.notes
+
+@derive(Copy, Eq, Show)
+pub enum Error {
+    InvalidNote,
+    Database { cause: sql.Error },
+}
+
+impl http.Status for Error {
+    fn status(error: Self) -> u16 {
+        match error {
+            .InvalidNote => 400,
+            .Database { cause: sql.Error.UniqueViolation } => 409,
+            .Database { .. } => 500,
+        }
+    }
+}
+
+pub fn create(note: Note) -> Note needs { sql.Db } fails { Error } {
+    if note.id <= 0 || note.body.trim().is_empty() {
+        fail .InvalidNote
+    }
+    sql.returning_one<Note>(
+        "INSERT INTO notes (id, body) VALUES (?, ?) RETURNING id, body",
+        [sql.int(note.id), sql.text(note.body)],
+    ) catch {
+        cause => fail Error.Database { cause },
+    }
+}
+
+pub fn list() -> Vec<Note> needs { sql.Db } fails { Error } {
+    sql.query_as<Note>("SELECT id, body FROM notes ORDER BY id", []) catch {
+        cause => fail Error.Database { cause },
+    }
+}
