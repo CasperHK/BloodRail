@@ -2,7 +2,7 @@
 
 An opinionated, AI-native, Laravel-inspired web framework for [Blood](https://github.com/anomalyco/blood) (`anomalyco/blood`). Built for fast single-binary monoliths, explicit contracts, and tight agent feedback loops—without PHP-style reflection magic or dynamic service containers.
 
-> **Status: Early Pre-Alpha / Experimental.** Blood (`v0.0.26`+) is pre-1.0 with breaking changes, known ownership-checker gaps, and unaudited crypto/TLS. Do not use for production auth, payments, or high-security workloads yet.
+> **Status: Early Pre-Alpha / Experimental.** This repository currently contains a runnable project skeleton, not an implemented web framework. Blood is pre-1.0 with breaking changes, known ownership-checker gaps, and unaudited crypto/TLS. Do not use for production auth, payments, or high-security workloads yet.
 
 ## Why BloodRail?
 
@@ -16,35 +16,37 @@ AI coding agents move fastest when architecture is **explicit, co-located, and c
 
 ## Project Layout
 
+The directories below reserve the intended locations for future features. No resources, migrations, route registry, or scaffolder CLI are implemented yet.
+
 ```text
 .
 ├── AGENTS.md                  # Conventions, naming rules, and CLI contracts for agents
-├── package.blood              # Blood package manifest (sql, sql.sqlite, pg, http, etc.)
+├── package.blood              # Blood package manifest
 ├── src/
-│   ├── main.blood             # Entrypoint, router registration, middleware wiring
-│   ├── config/                # Typed env/config structs (no global string lookups)
-│   ├── migrations/            # Ordered SQL / schema migrations
+│   ├── main.blood             # Scaffold entrypoint; future router registration
+│   ├── config/                # Reserved for typed configuration
+│   ├── migrations/            # Reserved for ordered SQL / schema migrations
 │   └── modules/
 │       └── <resource>/
-│           ├── model.blood    # Structs + @derive(sql.Row, std.Json, Eq, Show)
+│           ├── model.blood    # Future resource model
 │           ├── service.blood  # Business logic with explicit needs { ... }
 │           ├── routes.blood   # @derive(http.Api) endpoints & validation
 │           └── test.blood     # Loopback integration + property tests
 └── tools/
-    └── bloodrail-cli/         # Scaffolder & JSON diagnostic wrapper
+    └── bloodrail-cli/         # Reserved for scaffolder & JSON diagnostic wrapper
 ```
 
 ## Quick Start
 
 ```bash
-# 1. Install Blood (see [https://github.com/anomalyco/blood](https://github.com/anomalyco/blood))
-curl -fsSL [https://blood-lang.org/install.sh](https://blood-lang.org/install.sh) | sh
-export PATH="$HOME/.blood/bin:$PATH"
-
-# 2. Check toolchain & run baseline tests
+# Install Blood using the instructions in https://github.com/anomalyco/blood.
+# This skeleton was created against Blood 0.0.30.
 blood check
 blood test
+blood run
 ```
+
+Native tests and `blood run` require a supported Clang toolchain; on Windows, they also require the MSVC build tools and Windows SDK. To run tests without Clang, use `blood test --engine vm`.
 
 ## Planned MVP (v0.1)
 

@@ -1,0 +1,13 @@
+namespace bloodrail
+
+pub fn startup_message() -> str {
+    "BloodRail scaffold: no routes registered yet.\n"
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out(startup_message())?
+}
+
+test "startup identifies the scaffold" {
+    assert startup_message() == "BloodRail scaffold: no routes registered yet.\n"
+}
