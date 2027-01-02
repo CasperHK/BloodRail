@@ -2,16 +2,18 @@ namespace bloodrail.health
 
 test "health endpoint returns JSON through the application router" {
     provide { Health.Live, bloodrail.App.Live, bloodrail.App.Http.App } {
-        let response = http.call_req(http.TestReq.get("/health"))
+        let response = http.call(.Get, "/health")
         assert response.status == 200u16
-        let body: Status = response.json<Status>()?
+        assert response.content_type == "application/json"
+        let json = std.text.from_utf8_slice(response.body.as_bytes())?
+        let body: Status = std.json.decode<Status>(json)?
         assert body == Status { status: "ok" }
     }
 }
 
 test "application router rejects unknown paths and methods" {
     provide { Health.Live, bloodrail.App.Live, bloodrail.App.Http.App } {
-        assert http.call_req(http.TestReq.get("/missing")).status == 404u16
-        assert http.call_req(http.TestReq.post("/health")).status == 405u16
+        assert http.call(.Get, "/missing").status == 404u16
+        assert http.call(.Post, "/health").status == 405u16
     }
 }

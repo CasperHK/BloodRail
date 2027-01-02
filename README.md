@@ -4,7 +4,7 @@ An opinionated, AI-native, Laravel-inspired web framework for [Blood](https://gi
 
 ![](./assets/readme-banner.webp)
 
-> **Status: Early Pre-Alpha / Experimental.** This repository currently contains a runnable project skeleton, not an implemented web framework. Blood is pre-1.0 with breaking changes, known ownership-checker gaps, and unaudited crypto/TLS. Do not use for production auth, payments, or high-security workloads yet.
+> **Status: Early Pre-Alpha / Experimental.** The HTTP foundation is available; most framework features remain planned. Blood is pre-1.0 with breaking changes, known ownership-checker gaps, and unaudited crypto/TLS. Do not use for production auth, payments, or high-security workloads yet.
 
 ## Why BloodRail?
 
@@ -18,22 +18,22 @@ AI coding agents move fastest when architecture is **explicit, co-located, and c
 
 ## Project Layout
 
-The directories below reserve the intended locations for future features. No resources, migrations, route registry, or scaffolder CLI are implemented yet.
+The health module is registered explicitly in `src/main.blood`. Configuration, migrations, and the scaffolder CLI remain unimplemented.
 
 ```text
 .
 ├── AGENTS.md                  # Conventions, naming rules, and CLI contracts for agents
 ├── package.blood              # Blood package manifest
 ├── src/
-│   ├── main.blood             # Scaffold entrypoint; future router registration
+│   ├── main.blood             # Entrypoint and explicit route registration
 │   ├── config/                # Reserved for typed configuration
 │   ├── migrations/            # Reserved for ordered SQL / schema migrations
 │   └── modules/
-│       └── <resource>/
-│           ├── model.blood    # Future resource model
-│           ├── service.blood  # Business logic with explicit needs { ... }
-│           ├── routes.blood   # @derive(http.Api) endpoints & validation
-│           └── test.blood     # Loopback integration + property tests
+│       └── health/
+│           ├── model.blood    # Typed JSON response
+│           ├── service.blood  # Health status
+│           ├── routes.blood   # Derived HTTP route group
+│           └── test.blood     # Socket-free routing tests
 └── tools/
     └── bloodrail-cli/         # Reserved for scaffolder & JSON diagnostic wrapper
 ```
@@ -48,7 +48,9 @@ blood test
 blood run
 ```
 
-Native tests and `blood run` require a supported Clang toolchain; on Windows, they also require the MSVC build tools and Windows SDK. To run tests without Clang, use `blood test --engine vm`.
+The server listens on `127.0.0.1:8080`. `GET /health` returns `{"status":"ok"}` as JSON. This is a liveness response only; it does not check external dependencies. Unknown paths return 404 and unsupported methods return 405.
+
+Native tests and `blood run` require a supported Clang toolchain; on Windows, they also require the MSVC build tools and Windows SDK. The HTTP tests run without binding a port but require native execution.
 
 ## Planned MVP (v0.1)
 

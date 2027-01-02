@@ -14,7 +14,7 @@ pub layer App.Live: App needs { health.Health } {
 
 pub fn main() fails { std.sys.IoError, http.RouteConflict } {
     provide { std.sys.Host, health.Health.Live, App.Live, App.Http.App } {
-        std.sys.Stdio.eprintln("BloodRail listening on http://127.0.0.1:8080")
+        std.sys.Stdio.eprintln("Starting BloodRail on http://127.0.0.1:8080")
         http.serve(8080)?
     }
 }
